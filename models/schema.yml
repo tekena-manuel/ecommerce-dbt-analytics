@@ -1,0 +1,26 @@
+models:
+  - name: stg_orders
+    description: "Cleaned and standardized order data from RAW.ORDERS_RAW."
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        tests:
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+      - name: order_ts      # <--- replace with REAL column name
+        tests:
+          - not_null
+      - name: quantity
+        tests:
+          - not_null
+      - name: unit_price
+        tests:
+          - not_null
+      - name: status
+        tests:
+          - not_null

@@ -1,0 +1,21 @@
+# dbt build output
+target/
+dbt_packages/
+logs/
+
+# Python / venv stuff
+__pycache__/
+*.pyc/
+.venv/
+venv/
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Snowflake/dbt credentials
+profiles.yml
+.env
+.env.*

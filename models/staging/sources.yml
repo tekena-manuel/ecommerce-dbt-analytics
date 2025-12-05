@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: raw
+    database: ECOMMERCE
+    schema: RAW
+    tables:
+      - name: ORDERS_RAW
+      - name: CUSTOMERS_RAW
+      - name: PRODUCTS_RAW

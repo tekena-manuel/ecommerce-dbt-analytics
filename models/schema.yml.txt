@@ -1,0 +1,158 @@
+version: 2
+
+sources:
+  - name: ecommerce_raw
+    description: "Raw ecommerce data loaded from CSVs into Snowflake."
+    database: ECOMMERCE
+    schema: RAW
+    tables:
+      - name: CUSTOMERS_RAW
+        description: "Raw customers data."
+      - name: PRODUCTS_RAW
+        description: "Raw products data."
+      - name: ORDERS_RAW
+        description: "Raw orders data."
+
+models:
+
+  # ================================
+  # STAGING MODELS
+  # ================================
+
+  - name: stg_customers
+    description: "Cleaned and standardized customer data from RAW.CUSTOMERS_RAW."
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+          - unique
+      - name: first_name
+      - name: last_name
+      - name: email
+        tests:
+          - not_null
+      - name: country
+        tests:
+          - not_null
+      - name: created_at
+
+  - name: stg_orders
+    description: "Cleaned and standardized order data from RAW.ORDERS_RAW."
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        tests:
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+      - name: order_datetime
+        tests:
+          - not_null
+      - name: quantity
+        tests:
+          - not_null
+      - name: unit_price
+        tests:
+          - not_null
+      - name: status
+        tests:
+          - not_null
+
+  - name: stg_products
+    description: "Cleaned and standardized product data from RAW.PRODUCTS_RAW."
+    columns:
+      - name: product_id
+        tests:
+          - not_null
+          - unique
+      - name: product_name
+        tests:
+          - not_null
+      - name: category
+        tests:
+          - not_null
+      - name: unit_price
+        tests:
+          - not_null
+
+  # ================================
+  # CORE MODELS (DIM / FCT)
+  # ================================
+
+  - name: dim_customers
+    description: "Customer dimension table with one row per customer."
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+          - unique
+      - name: first_name
+      - name: last_name
+      - name: email
+      - name: country
+      - name: created_at
+
+  - name: fct_orders
+    description: "Fact table with one row per order line, joined to customers and products."
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        tests:
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+      - name: order_date
+        tests:
+          - not_null
+      - name: country
+        tests:
+          - not_null
+      - name: quantity
+        tests:
+          - not_null
+      - name: unit_price
+        tests:
+          - not_null
+      - name: status
+        tests:
+          - not_null
+
+  # ================================
+  # MART MODELS
+  # ================================
+
+  - name: orders_daily_summary
+    description: "Daily summary of completed orders by date and country."
+    columns:
+      - name: order_date
+        tests:
+          - not_null
+      - name: country
+        tests:
+          - not_null
+      - name: orders_count
+      - name: total_quantity
+      - name: gross_revenue
+        tests:
+          - not_null
+
+  - name: revenue_by_country
+    description: "Aggregate revenue and order metrics per country (completed orders only)."
+    columns:
+      - name: country
+        tests:
+          - not_null
+          - unique
+      - name: orders_count
+      - name: total_quantity
+      - name: gross_revenue
+        tests:
+          - not_null
